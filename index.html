@@ -120,7 +120,20 @@ aside>div{padding:16px 20px}
 .empty img{width:120px;height:auto}
 .bfoot{border-top:1px solid var(--line);display:grid;gap:12px}
 .bfoot .row{display:flex;justify-content:space-between;font-size:18px}
-.bfoot .btn[aria-disabled=true]{opacity:.4;pointer-events:none}
+.bfoot .btn{border:0;font:inherit;font-weight:700;cursor:pointer}
+.bfoot .btn:disabled{opacity:.4;cursor:not-allowed}
+dialog{border:1px solid var(--line);border-radius:22px;background:#0b0b0d;color:var(--ink);padding:22px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto}
+dialog::backdrop{background:#000c}
+dialog h3{font-size:22px;margin-bottom:6px}
+#mStatus{color:var(--soft);margin-bottom:16px}
+#mStatus.ok{color:#fff}
+dialog ol{margin:0 0 16px;padding-left:22px;display:grid;gap:8px}
+dialog ol b{color:#fff}
+#mText{width:100%;min-height:120px;resize:vertical;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.45 Inter,system-ui,sans-serif}
+.mrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.mrow .btn{flex:1 1 160px}
+.mrow button.btn.o{background:transparent;cursor:pointer;font:inherit;font-weight:700}
+.mback{display:block;margin:14px auto 0;background:none;border:0;color:var(--soft);min-height:44px;padding:0 12px;text-decoration:underline}
 .bfoot small{color:var(--soft);font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,140px);background:#fff;color:#000;padding:12px 20px;border-radius:999px;z-index:40;transition:transform .25s;font-weight:500;max-width:calc(100% - 32px);text-align:center}
 .toast.on{transform:translate(-50%,0)}
@@ -203,10 +216,25 @@ aside>div{padding:16px 20px}
   <div class="items" id="items"></div>
   <div class="bfoot">
     <div class="row"><span>Total</span><b id="total">R$ 0,00</b></div>
-    <a class="btn s" id="send" href="https://ig.me/m/s0ul2k" aria-disabled="true">Copiar pedido e abrir o direct</a>
-    <small>A lista do pedido é copiada. É só colar na conversa com o @s0ul2k.</small>
+    <button class="btn s" id="send" disabled>Finalizar pelo direct</button>
+    <small>O pedido é copiado e você cola na conversa com o @s0ul2k.</small>
   </div>
 </aside>
+<dialog id="modal" aria-labelledby="mTitle">
+  <h3 id="mTitle">Falta pouco!</h3>
+  <p id="mStatus" role="status">Copiando o pedido…</p>
+  <ol>
+    <li>Toque em <b>Abrir o direct</b>.</li>
+    <li>Na conversa com o @s0ul2k, <b>segure o dedo no campo de mensagem</b> e toque em <b>Colar</b>.</li>
+    <li>Envie. A gente responde para combinar pagamento e entrega.</li>
+  </ol>
+  <textarea id="mText" readonly aria-label="Seu pedido"></textarea>
+  <div class="mrow">
+    <button class="btn o" id="mCopy">Copiar de novo</button>
+    <a class="btn s" id="mOpen" href="https://ig.me/m/s0ul2k">Abrir o direct</a>
+  </div>
+  <button class="mback" id="mClose">Voltar para a sacola</button>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -294,7 +322,7 @@ const renderBag = () => {
       <div><b>${p.name}</b><small>Tamanho ${b.s} · ${money(p)}</small></div>
       <div class="qty"><button data-dec="${i}" aria-label="Diminuir">−</button><span>${b.q}</span><button data-inc="${i}" aria-label="Aumentar">+</button></div></div>`;
   }).join('') : '<div class="empty"><img src="img/lua.webp" alt=""><p>Sua sacola está vazia.<br>Escolha um tamanho e adicione uma peça.</p></div>';
-  $('send').setAttribute('aria-disabled', state.bag.length ? 'false' : 'true');
+  $('send').disabled = !state.bag.length;
   window.claude?.hot?.snapshot?.(() => state);
 };
 
@@ -317,16 +345,28 @@ document.addEventListener('click', e => {
   else if (t.dataset.inc) { state.bag[+t.dataset.inc].q++; renderBag(); }
   else if (t.dataset.dec) { const i=+t.dataset.dec; if(--state.bag[i].q<=0) state.bag.splice(i,1); renderBag(); }
 });
+const copied = ok => {
+  const m = $('mStatus');
+  m.textContent = ok ? 'Pedido copiado ✓' : 'Não deu para copiar sozinho. Segure o dedo no texto abaixo, toque em Selecionar tudo e depois em Copiar.';
+  m.className = ok ? 'ok' : '';
+};
+const copyOrder = () => {
+  const t = $('mText');
+  const fallback = () => { try { t.select(); copied(document.execCommand('copy')); } catch { copied(false); } };
+  try { navigator.clipboard.writeText(t.value).then(() => copied(true), fallback); } catch { fallback(); }
+};
 $('send').addEventListener('click', () => {
-  const txt = orderText();
-  try {
-    navigator.clipboard.writeText(txt).then(() => toast('Pedido copiado! Cole no direct do @s0ul2k'), () => toast('Não deu para copiar. Mande a lista da sacola no direct.'));
-  } catch { toast('Não deu para copiar. Mande a lista da sacola no direct.'); }
+  $('mText').value = orderText();
+  $('mStatus').textContent = 'Copiando o pedido…'; $('mStatus').className = '';
+  try { $('modal').showModal(); } catch { $('modal').setAttribute('open',''); }
+  copyOrder();
 });
+$('mCopy').onclick = copyOrder;
+$('mClose').onclick = () => $('modal').close();
 $('openBag').onclick = () => bag(true);
 $('closeBag').onclick = () => bag(false);
 $('shade').onclick = () => bag(false);
-addEventListener('keydown', e => { if (e.key==='Escape') bag(false); });
+addEventListener('keydown', e => { if (e.key==='Escape' && !$('modal').open) bag(false); });
 
 const start = d => { if (d && d.bag) state = {cat:d.cat||'Tudo', pick:d.pick||{}, bag:d.bag||[]}; renderChips(); renderGrid(); renderBag(); };
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
