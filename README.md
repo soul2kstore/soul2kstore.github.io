@@ -2,6 +2,8 @@
 
 Site da **Soul**, loja de roupas online para o público jovem, nos estilos street, grife e casual.
 
+No ar em https://soul2kstore.github.io
+
 - `index.html`: a página inteira (HTML, CSS e JavaScript, sem etapa de build)
 - `img/`: logo cromado, logo branco e o mascote da lua
 
