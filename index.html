@@ -63,7 +63,8 @@ nav a:hover{color:#fff;background:#ffffff12}
 .chips button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500}
 .chips button[aria-pressed=true]{background:var(--silver);color:#000;border-color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:grid;gap:10px;align-content:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card .sizes{margin-top:auto}
 .pic{border-radius:14px;aspect-ratio:1;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 30% 25%,#3a3c44,#16171b 70%)}
 .pic svg{width:76%;height:auto}
 .pic img{width:82%;height:88%;object-fit:contain;filter:drop-shadow(0 10px 14px #0005)}
