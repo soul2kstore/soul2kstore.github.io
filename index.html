@@ -122,12 +122,15 @@ aside>div{padding:16px 20px}
 .bfoot .row{display:flex;justify-content:space-between;font-size:18px}
 .bfoot .btn{border:0;font:inherit;font-weight:700;cursor:pointer}
 .bfoot .btn:disabled{opacity:.4;cursor:not-allowed}
-dialog{border:1px solid var(--line);border-radius:22px;background:#0b0b0d;color:var(--ink);padding:22px;width:min(440px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto}
+dialog{border:1px solid var(--line);border-radius:22px;background:#0b0b0d;color:var(--ink);padding:22px;width:min(520px,calc(100% - 32px));max-height:calc(100% - 32px);overflow-y:auto}
 dialog::backdrop{background:#000c}
 dialog h3{font-size:22px;margin-bottom:6px}
 #mStatus{color:var(--soft);margin-bottom:16px}
 #mStatus.ok{color:#fff}
-dialog ol{margin:0 0 16px;padding-left:22px;display:grid;gap:8px}
+.msteps{list-style:none;margin:0 0 16px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.msteps li{background:#000;border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;align-content:start;font-size:14px;line-height:1.4;color:var(--soft)}
+.msteps svg{width:100%;max-width:96px;height:auto;margin:0 auto;display:block}
+@media(max-width:480px){.msteps{grid-template-columns:minmax(0,1fr)}.msteps li{grid-template-columns:64px minmax(0,1fr);align-items:center}.msteps svg{max-width:64px}}
 dialog ol b{color:#fff}
 #mText{width:100%;min-height:120px;resize:vertical;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;font:15px/1.45 Inter,system-ui,sans-serif}
 .mrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
@@ -223,10 +226,11 @@ dialog ol b{color:#fff}
 <dialog id="modal" aria-labelledby="mTitle">
   <h3 id="mTitle">Falta pouco!</h3>
   <p id="mStatus" role="status">Copiando o pedido…</p>
-  <ol>
-    <li>Toque em <b>Abrir o direct</b>.</li>
-    <li>Na conversa com o @s0ul2k, <b>segure o dedo no campo de mensagem</b> e toque em <b>Colar</b>.</li>
-    <li>Envie. A gente responde para combinar pagamento e entrega.</li>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="mg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7f7fa"/><stop offset=".5" stop-color="#b9bcc6"/><stop offset="1" stop-color="#eef0f4"/></linearGradient></defs></svg>
+  <ol class="msteps">
+    <li><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="6" width="56" height="88" rx="10" fill="#16171b" stroke="#c9ccd4" stroke-width="2.5"/><rect x="42" y="11" width="16" height="4" rx="2" fill="#3a3c44"/><rect x="30" y="22" width="40" height="8" rx="4" fill="#3a3c44"/><circle cx="36" cy="44" r="6" fill="#3a3c44"/><rect x="46" y="40" width="20" height="4" rx="2" fill="#3a3c44"/><rect x="46" y="47" width="14" height="3" rx="1.5" fill="#2a2b30"/><rect x="30" y="64" width="40" height="14" rx="7" fill="url(#mg)"/><path d="M43 71.5l13-5-5 12-2.5-5z" fill="#000"/><path d="M60 99v-9c-3-2-5-5-5-8 0-2 2-3 4-1l3 3V72c0-2 1.5-3 3-3s3 1 3 3v7c0-2 1.5-3 3-3s3 1 3 3v2c0-2 1.5-3 3-3s3 1 3 3v8c0 4-2 7-4 10z" fill="#f4f4f6" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg><span><b>1.</b> Toque em <b>Abrir o direct</b>.</span></li>
+    <li><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="6" width="56" height="88" rx="10" fill="#16171b" stroke="#c9ccd4" stroke-width="2.5"/><rect x="42" y="11" width="16" height="4" rx="2" fill="#3a3c44"/><rect x="30" y="20" width="26" height="9" rx="4.5" fill="#3a3c44"/><rect x="40" y="33" width="30" height="9" rx="4.5" fill="#2a2b30"/><rect x="33" y="48" width="36" height="13" rx="6.5" fill="url(#mg)"/><text x="51" y="57" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="7.5" fill="#000">Colar</text><path d="M48 61l3 4 3-4z" fill="#c9ccd4"/><rect x="28" y="68" width="44" height="12" rx="6" fill="#000" stroke="#c9ccd4" stroke-width="1.5"/><rect x="33" y="72" width="1.6" height="4" fill="#fff"/><circle cx="52" cy="74" r="8" fill="none" stroke="#fff" stroke-width="1.2" opacity=".55"/><circle cx="52" cy="74" r="11.5" fill="none" stroke="#fff" stroke-width="1" opacity=".3"/><path d="M44 100v-8c-3-2-5-5-5-8 0-2 2-3 4-1l3 3V75c0-2 1.5-3 3-3s3 1 3 3v6c0-2 1.5-3 3-3s3 1 3 3v2c0-2 1.5-3 3-3s3 1 3 3v6c0 4-2 7-4 10z" fill="#f4f4f6" stroke="#000" stroke-width="1.5" stroke-linejoin="round"/></svg><span><b>2.</b> No direct do @s0ul2k, <b>segure o dedo no campo de mensagem</b> e toque em <b>Colar</b>.</span></li>
+    <li><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="6" width="56" height="88" rx="10" fill="#16171b" stroke="#c9ccd4" stroke-width="2.5"/><rect x="42" y="11" width="16" height="4" rx="2" fill="#3a3c44"/><rect x="36" y="20" width="34" height="20" rx="7" fill="url(#mg)"/><rect x="40" y="25" width="24" height="3" rx="1.5" fill="#00000055"/><rect x="40" y="31" width="16" height="3" rx="1.5" fill="#00000055"/><path d="M58 44l3 3 6-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="52" width="30" height="11" rx="5.5" fill="#3a3c44"/><rect x="34" y="56" width="18" height="3" rx="1.5" fill="#6b6e78"/><rect x="28" y="72" width="32" height="12" rx="6" fill="#000" stroke="#c9ccd4" stroke-width="1.5"/><circle cx="68" cy="78" r="7" fill="url(#mg)"/><path d="M64.5 78h6m-2.5-3 3 3-3 3" stroke="#000" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>3.</b> <b>Envie.</b> A gente responde para combinar pagamento e entrega.</span></li>
   </ol>
   <textarea id="mText" readonly aria-label="Seu pedido"></textarea>
   <div class="mrow">
