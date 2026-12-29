@@ -67,6 +67,7 @@ nav a:hover{color:#fff;background:#ffffff12}
 .pic{border-radius:14px;aspect-ratio:1;display:grid;place-items:center;position:relative;background:radial-gradient(circle at 30% 25%,#3a3c44,#16171b 70%)}
 .pic svg{width:76%;height:auto}
 .pic img{width:82%;height:88%;object-fit:contain;filter:drop-shadow(0 10px 14px #0005)}
+.flip{position:absolute;right:10px;bottom:10px;min-height:44px;padding:0 14px;border-radius:999px;border:0;background:#000;color:#fff;font-weight:700;font-size:14px}
 .pic.l{background:radial-gradient(circle at 30% 25%,#ffffff,#c4c7cf 75%)}
 .tag{position:absolute;top:10px;left:10px;background:#fff;color:#000;font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px}
 .pic.l .tag{background:#000;color:#fff}
@@ -237,7 +238,8 @@ const garment = (type, color) => {
 
 const products = [
   {id:'gr1',name:'Suéter Lacoste',cat:'Grife',img:'img/produtos/sueter-listrado-verde.webp',light:true,price:110,sizes:['GG']},
-  {id:'gr2',name:'Camiseta Diesel',cat:'Grife',img:'img/produtos/camiseta-diesel-preta.webp',light:true,price:65,sizes:['M']}
+  {id:'gr2',name:'Camiseta Diesel',cat:'Grife',img:'img/produtos/camiseta-diesel-preta.webp',light:true,price:65,sizes:['M']},
+  {id:'st1',name:'Jorts',cat:'Street',img:'img/produtos/jorts-frente.webp',back:'img/produtos/jorts-costas.webp',light:true,price:null,sizes:['41']}
 ];
 const cats = ['Tudo','Street','Grife','Casual'];
 const money = (p, q=1) => p.price == null ? 'Sob consulta' : brl(p.price*q);
@@ -246,7 +248,12 @@ const totalText = () => {
   const open = state.bag.some(b => find(b.id).price == null);
   return open ? (sum ? brl(sum) + ' + sob consulta' : 'Sob consulta') : brl(sum);
 };
-const pic = p => p.img ? `<img src="${p.img}" alt="${p.name}" loading="lazy">` : garment(p.type,p.color);
+const side = {};
+const pic = (p, grid) => {
+  if (!p.img) return garment(p.type,p.color);
+  const b = grid && p.back && side[p.id];
+  return `<img src="${b ? p.back : p.img}" alt="${p.name}, ${b ? 'costas' : 'frente'}" loading="lazy">` + (grid && p.back ? `<button class="flip" data-flip="${p.id}">${b ? 'Ver frente' : 'Ver costas'}</button>` : '');
+};
 const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $ = i => document.getElementById(i);
 const find = id => products.find(p => p.id === id);
@@ -260,7 +267,7 @@ const renderGrid = () => {
   $('grid').innerHTML = list.length ? list.map(p => {
     const sel = p.sizes.length===1 ? p.sizes[0] : state.pick[p.id];
     return `<article class="card">
-      <div class="pic${p.light?' l':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${pic(p)}</div>
+      <div class="pic${p.light?' l':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${pic(p,true)}</div>
       <div class="meta"><span>${p.cat}</span></div>
       <h3>${p.name}</h3>
       <span class="price">${money(p)}</span>
@@ -292,7 +299,8 @@ const bag = on => { $('bag').classList.toggle('on',on); $('shade').classList.tog
 document.addEventListener('click', e => {
   const t = e.target.closest('button');
   if (!t) return;
-  if (t.dataset.cat) { state.cat = t.dataset.cat; renderChips(); renderGrid(); }
+  if (t.dataset.flip) { side[t.dataset.flip] = !side[t.dataset.flip]; renderGrid(); }
+  else if (t.dataset.cat) { state.cat = t.dataset.cat; renderChips(); renderGrid(); }
   else if (t.dataset.s) { state.pick[t.dataset.p] = t.dataset.s; renderGrid(); }
   else if (t.dataset.add) {
     const id = t.dataset.add, p = find(id), s = p.sizes.length===1 ? p.sizes[0] : state.pick[id];
