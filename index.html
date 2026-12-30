@@ -328,7 +328,7 @@ const renderBag = () => {
     return `<div class="it"><div class="pic${p.light?' l':''}">${pic(p)}</div>
       <div><b>${p.name}</b><small>Tamanho ${b.s} · ${money(p)}</small></div>
       <div class="qty"><button data-dec="${i}" aria-label="Diminuir">−</button><span>${b.q}</span><button data-inc="${i}" aria-label="Aumentar" ${left(p)>0?'':'disabled'}>+</button></div></div>`;
-  }).join('') : '<div class="empty"><img src="img/fantasma-sacolas.webp" alt="Fantasminha da Soul segurando sacolas" width="455" height="480"><p>Sua sacola está vazia.<br>Escolha um tamanho e adicione uma peça.</p></div>';
+  }).join('') : '<div class="empty"><img src="img/fantasma-sacolas.webp" alt="Fantasminha da Soul segurando sacolas" width="454" height="480"><p>Sua sacola está vazia.<br>Escolha um tamanho e adicione uma peça.</p></div>';
   $('send').disabled = !state.bag.length;
   window.claude?.hot?.snapshot?.(() => state);
 };
