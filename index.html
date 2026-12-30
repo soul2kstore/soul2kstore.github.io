@@ -118,7 +118,7 @@ aside>div{padding:16px 20px}
 .qty button{width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink)}
 .qty button:disabled{opacity:.3;cursor:not-allowed}
 .empty{color:var(--soft);text-align:center;padding:24px 0;display:grid;justify-items:center;gap:12px}
-.empty img{width:120px;height:auto}
+.empty img{width:170px;height:auto}
 .bfoot{border-top:1px solid var(--line);display:grid;gap:12px}
 .bfoot .row{display:flex;justify-content:space-between;font-size:18px}
 .bfoot .btn{border:0;font:inherit;font-weight:700;cursor:pointer}
@@ -328,7 +328,7 @@ const renderBag = () => {
     return `<div class="it"><div class="pic${p.light?' l':''}">${pic(p)}</div>
       <div><b>${p.name}</b><small>Tamanho ${b.s} · ${money(p)}</small></div>
       <div class="qty"><button data-dec="${i}" aria-label="Diminuir">−</button><span>${b.q}</span><button data-inc="${i}" aria-label="Aumentar" ${left(p)>0?'':'disabled'}>+</button></div></div>`;
-  }).join('') : '<div class="empty"><img src="img/lua.webp" alt=""><p>Sua sacola está vazia.<br>Escolha um tamanho e adicione uma peça.</p></div>';
+  }).join('') : '<div class="empty"><img src="img/fantasma-sacolas.webp" alt="Fantasminha da Soul segurando sacolas" width="455" height="480"><p>Sua sacola está vazia.<br>Escolha um tamanho e adicione uma peça.</p></div>';
   $('send').disabled = !state.bag.length;
   window.claude?.hot?.snapshot?.(() => state);
 };
