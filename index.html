@@ -60,6 +60,8 @@ nav a:hover{color:#fff;background:#ffffff12}
 
 .head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.filters{display:grid;gap:10px}
+@media(min-width:900px){.filters .chips{justify-content:flex-end}}
 .chips button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink);font-weight:500}
 .chips button[aria-pressed=true]{background:var(--silver);color:#000;border-color:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:18px}
@@ -170,7 +172,10 @@ dialog ol b{color:#fff}
   <div class="wrap">
     <div class="head">
       <h2>Coleção</h2>
-      <div class="chips" id="chips" role="group" aria-label="Filtrar por estilo"></div>
+      <div class="filters">
+        <div class="chips" id="chips" role="group" aria-label="Filtrar por estilo"></div>
+        <div class="chips" id="types" role="group" aria-label="Filtrar por tipo de peça"></div>
+      </div>
     </div>
     <div class="grid" id="grid"></div>
   </div>
@@ -271,16 +276,17 @@ const garment = (type, color) => {
 };
 
 const products = [
-  {id:'gr1',name:'Suéter Lacoste',cat:'Grife',img:'img/produtos/sueter-listrado-verde.webp',light:true,price:110,sizes:['GG'],stock:1},
-  {id:'gr2',name:'Camiseta Diesel',cat:'Grife',img:'img/produtos/camiseta-diesel-preta-2.webp',light:true,price:65,sizes:['M'],stock:1},
-  {id:'st1',name:'Jorts',cat:'Street',img:'img/produtos/jorts-frente.webp',back:'img/produtos/jorts-costas.webp',light:true,price:200,sizes:['41'],stock:1},
-  {id:'st2',name:'Camiseta da França',cat:'Street',img:'img/produtos/franca-frente.webp',back:'img/produtos/franca-costas.webp',light:true,price:185,sizes:['GG'],stock:1},
-  {id:'gr3',name:'Camiseta Calvin Klein',cat:'Grife',img:'img/produtos/calvin-klein-preta.webp',light:true,price:50,sizes:['M'],stock:1},
-  {id:'st3',name:'Camiseta gola polo God Saves Ayudarme preta',cat:'Street',img:'img/produtos/polo-ayudarme-preta.webp',light:true,price:185,sizes:['G'],stock:1},
-  {id:'st4',name:'Camiseta gola polo God Saves Ayudarme branca',cat:'Street',img:'img/produtos/polo-ayudarme-branca.webp',price:185,sizes:['G'],stock:1},
-  {id:'gr4',name:'Camiseta Tommy branca',cat:'Grife',img:'img/produtos/tommy-jeans-branca.webp',price:50,sizes:['M'],stock:1}
+  {id:'gr1',name:'Suéter Lacoste',type:'Blusa',cat:'Grife',img:'img/produtos/sueter-listrado-verde.webp',light:true,price:110,sizes:['GG'],stock:1},
+  {id:'gr2',name:'Camiseta Diesel',type:'Blusa',cat:'Grife',img:'img/produtos/camiseta-diesel-preta-2.webp',light:true,price:65,sizes:['M'],stock:1},
+  {id:'st1',name:'Jorts',type:'Bermuda',cat:'Street',img:'img/produtos/jorts-frente.webp',back:'img/produtos/jorts-costas.webp',light:true,price:200,sizes:['41'],stock:1},
+  {id:'st2',name:'Camiseta da França',type:'Blusa',cat:'Street',img:'img/produtos/franca-frente.webp',back:'img/produtos/franca-costas.webp',light:true,price:185,sizes:['GG'],stock:1},
+  {id:'gr3',name:'Camiseta Calvin Klein',type:'Blusa',cat:'Grife',img:'img/produtos/calvin-klein-preta.webp',light:true,price:50,sizes:['M'],stock:1},
+  {id:'st3',name:'Camiseta gola polo God Saves Ayudarme preta',type:'Blusa',cat:'Street',img:'img/produtos/polo-ayudarme-preta.webp',light:true,price:185,sizes:['G'],stock:1},
+  {id:'st4',name:'Camiseta gola polo God Saves Ayudarme branca',type:'Blusa',cat:'Street',img:'img/produtos/polo-ayudarme-branca.webp',price:185,sizes:['G'],stock:1},
+  {id:'gr4',name:'Camiseta Tommy branca',type:'Blusa',cat:'Grife',img:'img/produtos/tommy-jeans-branca.webp',price:50,sizes:['M'],stock:1}
 ];
-const cats = ['Tudo','Street','Grife','Casual'];
+const cats = ['Tudo','Street','Grife'];
+const types = ['Todas','Calça','Moletom','Blusa','Bermuda','Calçados'];
 const inBag = id => state.bag.filter(b => b.id===id).reduce((a,b) => a+b.q, 0);
 const left = p => (p.stock ?? Infinity) - inBag(p.id);
 const money = (p, q=1) => p.price == null ? 'Sob consulta' : brl(p.price*q);
@@ -298,24 +304,26 @@ const pic = (p, grid) => {
 const brl = n => n.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $ = i => document.getElementById(i);
 const find = id => products.find(p => p.id === id);
-let state = {cat:'Tudo', pick:{}, bag:[]};
+let state = {cat:'Tudo', type:'Todas', pick:{}, bag:[]};
 
 const renderChips = () => {
   $('chips').innerHTML = cats.map(c => `<button aria-pressed="${c===state.cat}" data-cat="${c}">${c}</button>`).join('');
+  $('types').innerHTML = types.map(c => `<button aria-pressed="${c===state.type}" data-type="${c}">${c}</button>`).join('');
 };
 const renderGrid = () => {
-  const list = products.filter(p => state.cat==='Tudo' || p.cat===state.cat);
+  const list = products.filter(p => (state.cat==='Tudo' || p.cat===state.cat) && (state.type==='Todas' || p.type===state.type));
+  const label = [state.type==='Todas' ? '' : state.type, state.cat==='Tudo' ? '' : state.cat].filter(Boolean).join(' ');
   $('grid').innerHTML = list.length ? list.map(p => {
     const sel = p.sizes.length===1 ? p.sizes[0] : state.pick[p.id];
     return `<article class="card">
       <div class="pic${p.light?' l':''}">${p.tag?`<span class="tag">${p.tag}</span>`:''}${pic(p,true)}</div>
-      <div class="meta"><span>${p.cat}</span></div>
+      <div class="meta"><span>${p.type} · ${p.cat}</span></div>
       <h3>${p.name}</h3>
       <span class="price">${money(p)}</span>
       <div class="sizes" role="group" aria-label="Tamanho">${p.sizes.map(s => `<button data-p="${p.id}" data-s="${s}" aria-pressed="${sel===s}">${s}</button>`).join('')}</div>
       <button class="add" data-add="${p.id}" ${sel && left(p)>0 ? '' : 'disabled'}>${p.stock===0 ? 'Esgotado' : left(p)<=0 ? 'Já está na sacola' : sel ? 'Adicionar à sacola' : 'Escolha o tamanho'}</button>
     </article>`;
-  }).join('') : `<p class="soon">${state.cat==='Tudo'?'Novas peças':'Peças '+state.cat} chegando em breve. Fique de olho no <a href="https://instagram.com/s0ul2k">@s0ul2k</a>.</p>`;
+  }).join('') : `<p class="soon">${label ? 'Nada em '+label+' por enquanto. Novidades chegando em breve.' : 'Novas peças chegando em breve.'} Fique de olho no <a href="https://instagram.com/s0ul2k">@s0ul2k</a>.</p>`;
 };
 const orderText = () => {
   return 'Oi, Soul! Quero fazer este pedido:\n' + state.bag.map(b => `• ${b.q}x ${find(b.id).name} (${b.s}) — ${money(find(b.id), b.q)}`).join('\n') + `\nTotal: ${totalText()}`;
@@ -342,6 +350,7 @@ document.addEventListener('click', e => {
   if (!t) return;
   if (t.dataset.flip) { side[t.dataset.flip] = !side[t.dataset.flip]; renderGrid(); }
   else if (t.dataset.cat) { state.cat = t.dataset.cat; renderChips(); renderGrid(); }
+  else if (t.dataset.type) { state.type = t.dataset.type; renderChips(); renderGrid(); }
   else if (t.dataset.s) { state.pick[t.dataset.p] = t.dataset.s; renderGrid(); }
   else if (t.dataset.add) {
     const id = t.dataset.add, p = find(id), s = p.sizes.length===1 ? p.sizes[0] : state.pick[id];
@@ -377,7 +386,9 @@ $('shade').onclick = () => bag(false);
 addEventListener('keydown', e => { if (e.key==='Escape' && !$('modal').open) bag(false); });
 
 const start = d => {
-  if (d && d.bag) state = {cat:d.cat||'Tudo', pick:d.pick||{}, bag:d.bag||[]};
+  if (d && d.bag) state = {cat:d.cat||'Tudo', type:d.type||'Todas', pick:d.pick||{}, bag:d.bag||[]};
+  if (!cats.includes(state.cat)) state.cat = 'Tudo';
+  if (!types.includes(state.type)) state.type = 'Todas';
   state.bag = state.bag.filter(b => find(b.id));
   for (const p of products) { let over = -left(p); for (let i = state.bag.length-1; i >= 0 && over > 0; i--) { const b = state.bag[i]; if (b.id !== p.id) continue; const cut = Math.min(b.q, over); b.q -= cut; over -= cut; if (!b.q) state.bag.splice(i,1); } }
   renderChips(); renderGrid(); renderBag(); };
