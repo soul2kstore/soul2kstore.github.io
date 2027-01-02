@@ -1,6 +1,6 @@
 # soul-site
 
-Site da **Soul**, loja de roupas online para o público jovem, nos estilos street, grife e casual.
+Site da **Soul**, loja de roupas online para o público jovem, nos estilos street e grife.
 
 No ar em https://soul2kstore.github.io
 
